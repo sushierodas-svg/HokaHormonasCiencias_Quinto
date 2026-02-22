@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hoja de Trabajo: Las Hormonas</title>
+
+  <!-- Librerías para generar PDF con un solo clic -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6f8; color: #1a1a2e; min-height: 100vh; }
+
+    /* ── Header ── */
+    .header { background: linear-gradient(135deg, #244b5a 0%, #1a3545 100%); }
+    .header-bar { height: 8px; background: linear-gradient(to right, #db6015, #f7be00, #db6015); }
+    .header-content { padding: 26px 40px 20px; display: flex; align-items: center; gap: 18px; }
+    .header-icon { width: 56px; height: 56px; background: rgba(247,190,0,0.15); border: 2px solid #f7be00; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 26px; flex-shrink: 0; }
+    .header-text h1 { color: #f7be00; font-size: 1.55rem; font-weight: 700; }
+    .header-text p  { color: #a8c4cf; font-size: 0.88rem; margin-top: 4px; }
+
+    /* ── Student info ── */
+    .student-section { background: #fff; border-left: 5px solid #db6015; margin: 22px 32px 0; border-radius: 0 10px 10px 0; padding: 16px 22px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); display: flex; gap: 20px; align-items: flex-end; flex-wrap: wrap; }
+    .field-group { flex: 1; min-width: 200px; }
+    .field-group label { display: block; font-size: 0.78rem; color: #666; font-weight: 700; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.6px; }
+    .field-group input { width: 100%; padding: 9px 12px; border: 1.5px solid #d0d8dd; border-radius: 6px; font-size: 0.95rem; color: #244b5a; background: #fafcfd; transition: border-color 0.2s; }
+    .field-group input:focus { outline: none; border-color: #db6015; background: #fff; }
+
+    /* ── Instructions ── */
+    .instructions { background: linear-gradient(135deg, #fff8ee, #fff); border: 1.5px solid #f7be00; border-radius: 10px; margin: 18px 32px; padding: 14px 20px; display: flex; align-items: flex-start; gap: 12px; }
+    .instructions-icon { font-size: 20px; flex-shrink: 0; margin-top: 2px; }
+    .instructions p { font-size: 0.92rem; color: #3a3a3a; line-height: 1.55; }
+    .instructions strong { color: #993921; }
+
+    /* ── Alert ── */
+    .alert { display: none; background: #993921; color: #fff; padding: 10px 18px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; text-align: center; margin: 0 32px 14px; animation: shake 0.3s ease; }
+    @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+
+    /* ── Progress ── */
+    .progress-section { margin: 0 32px 18px; }
+    .progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
+    .progress-header span { font-size: 0.8rem; font-weight: 700; color: #244b5a; text-transform: uppercase; letter-spacing: 0.5px; }
+    .progress-bar-bg { background: #e0e8ec; border-radius: 99px; height: 10px; overflow: hidden; }
+    .progress-bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(to right, #db6015, #f7be00); transition: width 0.4s ease; width: 0%; }
+
+    /* ── Table ── */
+    .table-section { margin: 0 32px 22px; }
+    .table-section h2 { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 1px; color: #244b5a; font-weight: 700; margin-bottom: 11px; }
+    .hormone-table { width: 100%; border-collapse: separate; border-spacing: 0; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 3px 12px rgba(0,0,0,0.09); }
+    .hormone-table thead tr { background: linear-gradient(135deg, #244b5a, #1a3545); }
+    .hormone-table thead th { color: #f7be00; font-size: 0.88rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; padding: 15px 20px; text-align: left; }
+    .hormone-table thead th:first-child { width: 28%; }
+    .hormone-table tbody tr:nth-child(even) { background: #f7fbfd; }
+    .hormone-table tbody tr:nth-child(odd)  { background: #fff; }
+    .hormone-table tbody tr:hover { background: #eef5f8; }
+    .hormone-name { padding: 15px 18px; font-weight: 700; color: #244b5a; font-size: 0.97rem; vertical-align: middle; border-right: 2px solid #e8eff2; }
+    .hormone-name::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 9px; vertical-align: middle; }
+    tr:nth-child(1) .hormone-name::before { background: #db6015; }
+    tr:nth-child(2) .hormone-name::before { background: #f7be00; }
+    tr:nth-child(3) .hormone-name::before { background: #993921; }
+    tr:nth-child(4) .hormone-name::before { background: #244b5a; }
+    tr:nth-child(5) .hormone-name::before { background: #2e7d9b; }
+    .answer-cell { padding: 10px 12px; vertical-align: middle; }
+    .answer-cell textarea { width: 100%; min-height: 75px; padding: 9px 13px; border: 1.5px solid #d0d8dd; border-radius: 7px; font-family: inherit; font-size: 0.92rem; color: #333; resize: vertical; background: #fafcfd; line-height: 1.5; transition: border-color 0.2s, box-shadow 0.2s; }
+    .answer-cell textarea:focus { outline: none; border-color: #db6015; box-shadow: 0 0 0 3px rgba(219,96,21,0.12); background: #fff; }
+    .answer-cell textarea::placeholder { color: #b0bec5; font-style: italic; }
+
+    /* ── PDF instructions ── */
+    .pdf-instructions { margin: 0 32px 20px; background: #fff; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); overflow: hidden; }
+    .pdf-inst-title { background: linear-gradient(135deg, #244b5a, #1a3545); color: #f7be00; font-size: 0.9rem; font-weight: 700; padding: 12px 20px; }
+    .pdf-steps { padding: 14px 20px 10px; display: flex; flex-direction: column; gap: 10px; }
+    .step { display: flex; align-items: flex-start; gap: 12px; }
+    .step-num { background: #db6015; color: #fff; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.82rem; font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+    .step-text { font-size: 0.9rem; color: #333; line-height: 1.55; padding-top: 2px; }
+    .step-text strong { color: #244b5a; }
+    .pdf-tip { background: #f0f7fa; border-top: 1.5px solid #d8ecf3; padding: 11px 20px; font-size: 0.83rem; color: #444; line-height: 1.55; }
+    .pdf-tip strong { color: #993921; }
+
+    /* ── Buttons ── */
+    .btn-area { display: flex; gap: 14px; justify-content: center; padding: 6px 32px 30px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 28px; border-radius: 8px; font-size: 0.93rem; font-weight: 700; cursor: pointer; border: none; transition: all 0.2s; }
+    .btn-primary { background: linear-gradient(135deg, #db6015, #c0511a); color: #fff; box-shadow: 0 3px 10px rgba(219,96,21,0.35); }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 5px 16px rgba(219,96,21,0.45); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    .btn-secondary { background: #fff; color: #244b5a; border: 2px solid #244b5a; }
+    .btn-secondary:hover { background: #244b5a; color: #fff; }
+
+    /* ── Footer ── */
+    .footer { background: #244b5a; color: #a8c4cf; text-align: center; font-size: 0.77rem; padding: 11px; }
+    .footer span { color: #f7be00; font-weight: 700; }
+
+    @media (max-width: 600px) {
+      .header-content { padding: 16px; }
+      .student-section,.table-section,.progress-section,.btn-area,.instructions,.alert,.pdf-instructions { margin-left: 10px; margin-right: 10px; }
+    }
+
+    /* ── Plantilla oculta que se convierte en PDF ── */
+    #pdf-template {
+      display: none;
+      position: fixed;
+      left: -9999px;
+      top: 0;
+      width: 750px;
+      background: #fff;
+      font-family: Arial, sans-serif;
+      padding: 0;
+    }
+    .pt-header { background: #244b5a; padding: 18px 24px; }
+    .pt-header h1 { color: #f7be00; font-size: 1.2rem; font-weight: 700; margin: 0 0 3px; }
+    .pt-header p  { color: #a8c4cf; font-size: 0.78rem; margin: 0; }
+    .pt-bar { height: 7px; background: linear-gradient(to right, #db6015, #f7be00, #db6015); }
+    .pt-info { display: flex; gap: 40px; padding: 12px 22px; background: #fff8ee; border-left: 5px solid #db6015; }
+    .pt-info div { font-size: 0.85rem; color: #333; }
+    .pt-info span { font-weight: 700; color: #244b5a; }
+    .pt-table { width: 100%; border-collapse: collapse; margin-top: 2px; }
+    .pt-table thead tr { background: #244b5a; }
+    .pt-table thead th { color: #f7be00; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; padding: 11px 14px; text-align: left; }
+    .pt-table thead th:first-child { width: 26%; }
+    .pt-table tbody tr:nth-child(even) { background: #f0f7fa; }
+    .pt-table tbody tr:nth-child(odd)  { background: #fff; }
+    .pt-table td { padding: 12px 14px; font-size: 0.88rem; vertical-align: top; border-bottom: 1px solid #e0eaef; }
+    .pt-name { font-weight: 700; color: #244b5a; border-right: 2px solid #d0e4ec; }
+    .pt-answer { color: #222; line-height: 1.6; white-space: pre-wrap; word-break: break-word; min-height: 40px; }
+    .pt-answer.empty { color: #bbb; font-style: italic; }
+    .pt-footer { background: #244b5a; color: #a8c4cf; text-align: center; font-size: 0.72rem; padding: 9px; }
+    .pt-footer span { color: #f7be00; font-weight: 700; }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-bar"></div>
+    <div class="header-content">
+      <div class="header-icon">🧬</div>
+      <div class="header-text">
+        <h1>Las Hormonas</h1>
+        <p>Hoja de Trabajo · Ciencias Naturales · 5.° Primaria</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- STUDENT INFO -->
+  <div class="student-section">
+    <div class="field-group">
+      <label>Nombre completo</label>
+      <input type="text" id="nombre" placeholder="Escribe tu nombre aquí...">
+    </div>
+    <div class="field-group">
+      <label>Fecha</label>
+      <input type="date" id="fecha">
+    </div>
+  </div>
+
+  <!-- INSTRUCTIONS -->
+  <div class="instructions">
+    <div class="instructions-icon">📌</div>
+    <p><strong>Instrucciones:</strong> Completa el cuadro escribiendo con tus propias palabras la función principal de cada hormona. <strong>No copies ni pegues texto</strong> — escribe todo tú mismo/a para demostrar tu comprensión.</p>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert" id="copyAlert">⚠️ No está permitido copiar y pegar. Por favor escribe tus respuestas con tus propias palabras.</div>
+
+  <!-- PROGRESS -->
+  <div class="progress-section">
+    <div class="progress-header">
+      <span>Progreso</span>
+      <span id="progressText">0 / 5 completadas</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progressFill"></div>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-section">
+    <h2>📝 Cuadro de Hormonas</h2>
+    <table class="hormone-table">
+      <thead>
+        <tr>
+          <th>Nombre de la Hormona</th>
+          <th>Función</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="hormone-name">Hormona del Crecimiento</td>
+          <td class="answer-cell"><textarea id="r1" placeholder="Escribe aquí la función de esta hormona..."></textarea></td>
+        </tr>
+        <tr>
+          <td class="hormone-name">Insulina</td>
+          <td class="answer-cell"><textarea id="r2" placeholder="Escribe aquí la función de esta hormona..."></textarea></td>
+        </tr>
+        <tr>
+          <td class="hormone-name">Adrenalina</td>
+          <td class="answer-cell"><textarea id="r3" placeholder="Escribe aquí la función de esta hormona..."></textarea></td>
+        </tr>
+        <tr>
+          <td class="hormone-name">Tiroxina</td>
+          <td class="answer-cell"><textarea id="r4" placeholder="Escribe aquí la función de esta hormona..."></textarea></td>
+        </tr>
+        <tr>
+          <td class="hormone-name">Testosterona</td>
+          <td class="answer-cell"><textarea id="r5" placeholder="Escribe aquí la función de esta hormona..."></textarea></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- PDF INSTRUCTIONS -->
+  <div class="pdf-instructions">
+    <div class="pdf-inst-title">📄 ¿Cómo entregar tu tarea?</div>
+    <div class="pdf-steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-text">Escribe tu <strong>nombre completo</strong> y completa todas las respuestas de la tabla.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-text">Haz clic en el botón <strong>"📄 Descargar PDF"</strong>. El archivo se descargará automáticamente, ¡sin pasos extra!</div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-text">Busca el archivo descargado (usualmente en la carpeta <strong>Descargas</strong>) y súbelo a Canvas en la tarea correspondiente. ¡Listo! 🎉</div>
+      </div>
+    </div>
+    <div class="pdf-tip">
+      💡 <strong>¿No encontrás el archivo?</strong> Revisa la carpeta <em>Descargas</em> de tu dispositivo. El nombre del archivo incluye tu nombre y la fecha para que sea fácil de identificar.
+    </div>
+  </div>
+
+  <!-- BUTTONS -->
+  <div class="btn-area">
+    <button class="btn btn-secondary" onclick="clearForm()">🗑️ Limpiar</button>
+    <button class="btn btn-primary" id="btnPDF" onclick="descargarPDF()">📄 Descargar PDF</button>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <span>Escolaris</span> · Hoja de Trabajo Digital · 5.° Primaria
+  </div>
+
+  <!-- ══════════════════════════════════
+       PLANTILLA OCULTA PARA EL PDF
+       Se muestra brevemente para captura
+  ══════════════════════════════════ -->
+  <div id="pdf-template">
+    <div class="pt-bar"></div>
+    <div class="pt-header">
+      <h1>🧬 Las Hormonas — Hoja de Trabajo</h1>
+      <p>Ciencias Naturales · 5.° Primaria · Escolaris</p>
+    </div>
+    <div class="pt-info">
+      <div><span>Estudiante: </span><span id="pt-nombre"></span></div>
+      <div><span>Fecha: </span><span id="pt-fecha"></span></div>
+    </div>
+    <table class="pt-table">
+      <thead>
+        <tr><th>Nombre de la Hormona</th><th>Función</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="pt-name">Hormona del Crecimiento</td><td class="pt-answer" id="pa1"></td></tr>
+        <tr><td class="pt-name">Insulina</td>                <td class="pt-answer" id="pa2"></td></tr>
+        <tr><td class="pt-name">Adrenalina</td>              <td class="pt-answer" id="pa3"></td></tr>
+        <tr><td class="pt-name">Tiroxina</td>                <td class="pt-answer" id="pa4"></td></tr>
+        <tr><td class="pt-name">Testosterona</td>            <td class="pt-answer" id="pa5"></td></tr>
+      </tbody>
+    </table>
+    <div class="pt-footer">
+      <span>Escolaris</span> · Hoja de Trabajo Digital · 5.° Primaria
+    </div>
+  </div>
+
+  <script>
+    // ── Anti copy-paste ──────────────────────────────────────────
+    function showAlert() {
+      const el = document.getElementById('copyAlert');
+      el.style.display = 'block';
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.display = 'none'; }, 3500);
+    }
+    document.addEventListener('paste',       e => { e.preventDefault(); showAlert(); });
+    document.addEventListener('copy',        e => e.preventDefault());
+    document.addEventListener('cut',         e => e.preventDefault());
+    document.addEventListener('contextmenu', e => e.preventDefault());
+    document.addEventListener('drop',        e => { e.preventDefault(); showAlert(); });
+    document.addEventListener('dragstart',   e => e.preventDefault());
+    document.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && ['c','v','x','a'].includes(e.key.toLowerCase())) {
+        e.preventDefault();
+        if (e.key.toLowerCase() === 'v') showAlert();
+      }
+    });
+
+    // ── Fecha automática ─────────────────────────────────────────
+    document.getElementById('fecha').value = new Date().toISOString().split('T')[0];
+
+    // ── Progreso ─────────────────────────────────────────────────
+    const textareas = document.querySelectorAll('textarea');
+    function updateProgress() {
+      const filled = [...textareas].filter(t => t.value.trim().length >= 8).length;
+      document.getElementById('progressFill').style.width = (filled / textareas.length * 100) + '%';
+      document.getElementById('progressText').textContent = filled + ' / ' + textareas.length + ' completadas';
+    }
+    textareas.forEach(t => t.addEventListener('input', updateProgress));
+
+    // ── Limpiar ──────────────────────────────────────────────────
+    function clearForm() {
+      if (!confirm('¿Seguro/a que quieres borrar todas tus respuestas?')) return;
+      textareas.forEach(t => t.value = '');
+      document.getElementById('nombre').value = '';
+      updateProgress();
+    }
+
+    // ── Descargar PDF ─────────────────────────────────────────────
+    async function descargarPDF() {
+      const nombre = document.getElementById('nombre').value.trim();
+      if (!nombre) {
+        alert('✏️ Por favor escribe tu nombre antes de descargar.');
+        document.getElementById('nombre').focus();
+        return;
+      }
+
+      const btn = document.getElementById('btnPDF');
+      btn.disabled = true;
+      btn.textContent = '⏳ Generando PDF...';
+
+      try {
+        // 1. Llenar la plantilla oculta con los datos del estudiante
+        document.getElementById('pt-nombre').textContent = nombre;
+        document.getElementById('pt-fecha').textContent  = document.getElementById('fecha').value || '';
+
+        const hormonas = ['Hormona del Crecimiento','Insulina','Adrenalina','Tiroxina','Testosterona'];
+        textareas.forEach((ta, i) => {
+          const pa  = document.getElementById('pa' + (i + 1));
+          const val = ta.value.trim();
+          pa.textContent = val || 'Sin respuesta';
+          if (!val) pa.classList.add('empty'); else pa.classList.remove('empty');
+        });
+
+        // 2. Mostrar la plantilla brevemente para capturarla
+        const tpl = document.getElementById('pdf-template');
+        tpl.style.display = 'block';
+
+        // Pequeña pausa para que el navegador renderice
+        await new Promise(r => setTimeout(r, 200));
+
+        // 3. Capturar con html2canvas
+        const canvas = await html2canvas(tpl, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: '#ffffff',
+          logging: false
+        });
+
+        tpl.style.display = 'none';
+
+        // 4. Crear PDF con jsPDF
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' });
+
+        const pageW  = pdf.internal.pageSize.getWidth();
+        const pageH  = pdf.internal.pageSize.getHeight();
+        const margin = 10;
+        const imgW   = pageW - margin * 2;
+        const imgH   = (canvas.height * imgW) / canvas.width;
+
+        // Si el contenido cabe en una página, generar una sola
+        // Si no, dividir en páginas
+        if (imgH <= pageH - margin * 2) {
+          pdf.addImage(canvas.toDataURL('image/png'), 'PNG', margin, margin, imgW, imgH);
+        } else {
+          let yLeft = canvas.height;
+          let yUsed = 0;
+          let page  = 0;
+          const pageHeightPx = (pageH - margin * 2) * (canvas.width / imgW);
+
+          while (yLeft > 0) {
+            if (page > 0) pdf.addPage();
+            const sliceH = Math.min(pageHeightPx, yLeft);
+            const slice  = document.createElement('canvas');
+            slice.width  = canvas.width;
+            slice.height = sliceH;
+            slice.getContext('2d').drawImage(canvas, 0, yUsed, canvas.width, sliceH, 0, 0, canvas.width, sliceH);
+            const sliceImgH = sliceH * imgW / canvas.width;
+            pdf.addImage(slice.toDataURL('image/png'), 'PNG', margin, margin, imgW, sliceImgH);
+            yUsed += sliceH;
+            yLeft -= sliceH;
+            page++;
+          }
+        }
+
+        // 5. Descargar directamente
+        const nombreArchivo = 'Hormonas_' + nombre.replace(/\s+/g, '_') + '_' + (document.getElementById('fecha').value || '') + '.pdf';
+        pdf.save(nombreArchivo);
+
+      } catch (err) {
+        alert('Ocurrió un error al generar el PDF. Por favor intenta de nuevo.');
+        console.error(err);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '📄 Descargar PDF';
+      }
+    }
+  </script>
+</body>
+</html>
